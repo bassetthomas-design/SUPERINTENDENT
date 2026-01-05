@@ -21,7 +21,12 @@ await Host.CreateDefaultBuilder(args)
         s.AddSingleton<ISensors, SensorManager>();
         s.AddSingleton<ICleaner, CleanerManager>();
         s.AddSingleton<IUpdater, UpdaterManager>();
-        s.AddSingleton(new CommandWatcher(baseDir));
+        s.AddSingleton<IAdminRightsChecker, WindowsAdminRightsChecker>();
+        s.AddSingleton<INetworkResetOperations, WindowsNetworkResetOperations>();
+        s.AddSingleton<INetworkResetService>(sp => new ResetReseauCompletService(
+            sp.GetRequiredService<IAdminRightsChecker>(),
+            sp.GetRequiredService<INetworkResetOperations>()));
+        s.AddSingleton(sp => new CommandWatcher(baseDir, sp.GetService<INetworkResetService>()));
         s.AddHostedService<AgentWorker>();
     })
     .Build()
