@@ -5,6 +5,7 @@
     <Button FontSize="16" Padding="16,8" MinHeight="36" Style="{StaticResource HoloButton}" Content="Scan"   Command="{Binding ScanCmd}"/>
     <Button FontSize="16" Padding="16,8" MinHeight="36" Style="{StaticResource HoloButton}" Content="Clean"  Command="{Binding CleanCmd}"/>
     <Button FontSize="16" Padding="16,8" MinHeight="36" Style="{StaticResource HoloButton}" Content="Update" Command="{Binding UpdateCmd}"/>
+    <Button FontSize="16" Padding="16,8" MinHeight="36" Style="{StaticResource HoloButton}" Content="Reset réseau (complet)" Command="{Binding ResetNetworkCmd}"/>
     <ToggleButton Content="Surveillance"
                 IsChecked="{Binding IsChatterEnabled, Mode=TwoWay}"
                 Margin="8,0,0,0" MinHeight="36" Padding="16,8"/>

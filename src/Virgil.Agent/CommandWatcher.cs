@@ -12,14 +12,16 @@ namespace Virgil.Agent
     {
         private readonly string _dir;
         private readonly IEventSink? _events;
+        private readonly INetworkResetService? _networkReset;
         private readonly JsonSerializerOptions _json;
 
         private static readonly Regex GuidN = new(@"(?i)[0-9a-f]{32}", RegexOptions.Compiled);
 
-        public CommandWatcher(string dir, IEventSink? events = null)
+        public CommandWatcher(string dir, INetworkResetService? networkReset = null, IEventSink? events = null)
         {
             _dir = dir;
             _events = events;
+            _networkReset = networkReset;
             Directory.CreateDirectory(_dir);
             _json = new JsonSerializerOptions
             {
@@ -90,11 +92,14 @@ namespace Virgil.Agent
             }
             if (cmd is null) return;
 
+            var command = cmd.Value;
+
             // Map du Type
-            Func<CancellationToken, Task<CommandResponse>>? action = cmd.Type switch
+            Func<CancellationToken, Task<CommandResponse>>? action = command.Type switch
             {
                 Virgil.Core.CommandType.CleanAll  => CleanAsync,
                 Virgil.Core.CommandType.UpdateAll => UpdateAsync,
+                Virgil.Core.CommandType.ResetNetworkFull => ct => ResetNetworkAsync(command, ct),
                 _ => null
             };
             if (action is null) return;
@@ -142,6 +147,15 @@ namespace Virgil.Agent
 
         private Task<CommandResponse> UpdateAsync(CancellationToken _) =>
             Task.FromResult(new CommandResponse(true, "UpdateAll", "ACK"));
+
+        private async Task<CommandResponse> ResetNetworkAsync(CommandRequest request, CancellationToken ct)
+        {
+            if (_networkReset is null)
+                return new CommandResponse(false, CommandType.ResetNetworkFull, "Service indisponible");
+
+            var result = await _networkReset.ExecuteAsync(new NetworkResetRequest(request.Confirmed), ct).ConfigureAwait(false);
+            return new CommandResponse(result.IsSuccess, CommandType.ResetNetworkFull, NetworkResetFormatter.FormatForChat(result));
+        }
     }
 }
 

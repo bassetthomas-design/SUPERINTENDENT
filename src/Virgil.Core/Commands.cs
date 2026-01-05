@@ -5,12 +5,15 @@ namespace Virgil.Core
     {
         Clean = 0,
         UpdateAll = 1,
+        ResetNetworkFull = 12,
 
         // Alias (même valeurs) pour compat UI & scripts existants
         CleanAll = Clean,
         clean    = Clean,
         Update   = UpdateAll,
-        update   = UpdateAll
+        update   = UpdateAll,
+        ResetReseauComplet = ResetNetworkFull,
+        resetReseauComplet = ResetNetworkFull
     }
 
     // Déclaration primaire UNIQUE (partial pour extensions)

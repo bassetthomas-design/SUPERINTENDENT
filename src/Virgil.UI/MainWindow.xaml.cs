@@ -8,7 +8,7 @@ namespace Virgil.UI
         public MainWindow()
         {
             InitializeComponent();
-             this.DataContext = new MainViewModel(); DataContext = new MainViewModel();
+            DataContext = new MainViewModel();
         }
     }
 }
